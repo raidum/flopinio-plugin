@@ -5,7 +5,7 @@ client-work context and carry requests, projects, tasks, notes, decisions, time,
 and invoices forward. The shared `flopinio-workspace` skill explains the
 workflow; tools run on the hosted Flopinio MCP server at `https://flopinio.com/mcp`.
 
-This repository contains only the plugin manifests, skill, and branding assets.
+This repository contains only the plugin manifests, skill, and documentation.
 It contains no Rails application or MCP server implementation, account bindings,
 access tokens, or reviewer credentials. The MIT license covers these package
 files. The hosted service remains subject to Flopinio's terms and account access.
