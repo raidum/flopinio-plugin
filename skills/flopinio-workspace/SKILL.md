@@ -27,7 +27,7 @@ Use the Flopinio MCP server as the source of truth for workspace records.
 - Only create or update records when the user asks for the change or the write is an explicit step in the requested workflow.
 - Preserve useful existing descriptions and context when updating records.
 - Flopinio write tools normally stage approval-backed actions. When `approval_required` is true or the approval is pending, report the action as pending and link its review URL. Do not claim the record changed until execution is confirmed.
-- Request `self_approve` only for an explicitly authorized write when the token permits it. A successful tool response alone does not establish that the write executed; check the returned approval and agent-run status.
+- Request `self_approve` only for an explicitly authorized write when the connection permits it. A successful tool response alone does not establish that the write executed; check the returned approval and agent-run status.
 - Keep invoice writes, approval resolution, and other financially significant or destructive operations explicit. Do not broaden their scope or bypass Flopinio approval controls.
 
 ## Triage and invoice drafts
