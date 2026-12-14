@@ -14,7 +14,7 @@ files. The hosted service remains subject to Flopinio's terms and account access
 
 - Claude: `.claude-plugin/plugin.json` and `.mcp.json`.
 - ChatGPT and Codex portable package: `plugin.json` and `mcp.json`.
-- Both formats share `skills/flopinio-workspace/SKILL.md` and version `0.2.2`.
+- Both formats share `skills/flopinio-workspace/SKILL.md` and version `0.2.3`.
 
 The OpenAI package name preserves the existing published plugin identity.
 Changes to this repository do not update any directory listing automatically
@@ -24,10 +24,10 @@ Tool descriptions, annotations, and input schemas come from the hosted MCP
 server at connection time. Server contract fixes require an application
 deployment; this package carries the shared workflow guidance and branding.
 
-The `assets` folder holds static branding images used only for directory
-listings. Nothing in the package reads, decodes, or runs them. An icon uploaded
-separately for the MCP connector listing must be updated in the submission
-portal.
+The package bundles no images. The manifests link the listing icon hosted on
+flopinio.com, so changing that hosted icon changes the listings that read it.
+An icon uploaded separately for the MCP connector listing must be updated in
+the submission portal.
 
 ## Connect
 
