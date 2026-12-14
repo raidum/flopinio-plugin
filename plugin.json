@@ -17,7 +17,7 @@
     "mcp"
   ],
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "extensions": {
     "com.openai": {
       "interface": {
@@ -41,8 +41,8 @@
           "Review unbilled work in Flopinio and prepare the next step."
         ],
         "brandColor": "#172033",
-        "composerIcon": "./assets/icon.png",
-        "logo": "./assets/logo.png",
+        "composerIcon": "https://flopinio.com/icon.png",
+        "logo": "https://flopinio.com/icon.png",
         "supportURL": "https://flopinio.com/support"
       }
     }

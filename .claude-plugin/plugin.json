@@ -1,7 +1,7 @@
 {
   "name": "flopinio",
   "displayName": "Flopinio",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Find client-work context in Flopinio and manage requests, projects, tasks, notes, decisions, time, and invoices through scoped tools and approval-aware actions.",
   "author": {
     "name": "DUMRAIT S.R.L.",
@@ -21,5 +21,5 @@
     "mcp"
   ],
   "repository": "https://github.com/raidum/flopinio-plugin",
-  "icon": "./assets/icon.png"
+  "icon": "https://flopinio.com/icon.png"
 }

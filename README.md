@@ -1,11 +1,11 @@
 # Flopinio plugin
 
-Connect Claude, ChatGPT, or Codex to your Flopinio account to find client-work
-context and carry requests, projects, tasks, notes, decisions, time, and invoices
-forward. The shared `flopinio-workspace` skill explains the workflow; tools run
-on the hosted Flopinio MCP server at `https://flopinio.com/mcp`.
+Connect Claude, Cursor, ChatGPT, or Codex to your Flopinio account to find
+client-work context and carry requests, projects, tasks, notes, decisions, time,
+and invoices forward. The shared `flopinio-workspace` skill explains the
+workflow; tools run on the hosted Flopinio MCP server at `https://flopinio.com/mcp`.
 
-This repository contains only the plugin manifests, skill, and branding assets.
+This repository contains only the plugin manifests, skill, and documentation.
 It contains no Rails application or MCP server implementation, account bindings,
 access tokens, or reviewer credentials. The MIT license covers these package
 files. The hosted service remains subject to Flopinio's terms and account access.
@@ -13,28 +13,38 @@ files. The hosted service remains subject to Flopinio's terms and account access
 ## Package formats
 
 - Claude: `.claude-plugin/plugin.json` and `.mcp.json`.
+- Cursor: `.cursor-plugin/plugin.json`, with the hosted server declared inline.
 - ChatGPT and Codex portable package: `plugin.json` and `mcp.json`.
-- Both formats share `skills/flopinio-workspace/SKILL.md` and version `0.2.2`.
+- All three formats share `skills/flopinio-workspace/SKILL.md` and version `0.2.3`.
 
 The OpenAI package name preserves the existing published plugin identity.
 Changes to this repository do not update any directory listing automatically
 until a release source and its publication process are configured.
 
+### Cursor MCP configuration
+
+Cursor reads `.mcp.json` before `mcp.json` when both exist
+([cursor/plugins#252](https://github.com/cursor/plugins/issues/252)), so it
+would otherwise load Claude's file. The Cursor manifest therefore declares
+`https://flopinio.com/mcp` inline under `mcpServers`, which replaces file
+discovery and leaves the Claude and portable configs unchanged. Skills come
+from the default `skills/` folder discovery.
+
 Tool descriptions, annotations, and input schemas come from the hosted MCP
 server at connection time. Server contract fixes require an application
 deployment; this package carries the shared workflow guidance and branding.
 
-The `assets` folder holds static branding images used only for directory
-listings. Nothing in the package reads, decodes, or runs them. An icon uploaded
-separately for the MCP connector listing must be updated in the submission
-portal.
+The package bundles no images. The manifests link the listing icon hosted on
+flopinio.com, so changing that hosted icon changes the listings that read it.
+An icon uploaded separately for the MCP connector listing must be updated in
+the submission portal.
 
 ## Connect
 
 You need a Flopinio account with access to the intended organization and its MCP
 features. Connect through the host's OAuth flow, select the intended workspace,
 and review the requested tool-family scopes. Each user authorizes their own
-account. Never put a shared bearer token or client secret in either MCP manifest.
+account. Never put a shared bearer token or client secret in an MCP manifest.
 
 Reads follow the connected user's permissions and organization scope. Writes use
 Flopinio's runtime and approval controls. An action that returns an approval is
@@ -65,6 +75,40 @@ reconnection, scopes, approvals, and revoking access. Package validation checks
 structure; authenticated reads, staged writes, and token lifecycle behavior
 still need testing in the intended Claude client.
 
+## Local Cursor testing
+
+Copy this folder to `~/.cursor/plugins/local/flopinio`. Cursor loads a symlink
+there only when the target resolves to a directory inside
+`~/.cursor/plugins/local`. Restart Cursor, or run Developer: Reload Window.
+Local plugin imports must be allowed; on Enterprise plans an admin enables
+Allow Local Plugin Imports, which is off by default.
+
+Open Customize and confirm the `flopinio-workspace` skill and the Flopinio MCP
+server. Plugin servers are shown as `plugin-` plus the plugin name and server
+name, so this server is `plugin-flopinio-flopinio`. Sign in with OAuth, select
+the intended workspace, and ask Cursor to read a project note you can access
+or to call another scoped tool. If a marketplace plugin named `flopinio` is
+already installed, that install takes precedence over the local copy.
+
+Flopinio's OAuth server must allow Cursor's MCP OAuth redirect URLs before
+sign-in can finish. The [MCP reference](https://cursor.com/docs/mcp) lists
+these fixed callbacks:
+
+- Web and Cursor Agents: `https://www.cursor.com/agents/mcp/oauth/callback`
+- Desktop app: `http://localhost:8787/callback`
+
+Dynamic client registration also sends
+`cursor://anysphere.cursor-mcp/oauth/callback`, and some desktop installs still
+authorize with that URI (Cursor staff on the
+[redirect mismatch thread](https://forum.cursor.com/t/mcp-oauth-redirect-uri-mismatch-in-cursor-desktop/171867)
+and the
+[localhost callback thread](https://forum.cursor.com/t/mcp-oauth-callback-changed-to-http-localhost-8787-callback-and-authentication-still-fails/165752)).
+Allow all three. These are manual test instructions, not evidence that they
+have passed.
+
+Marketplace reviewers need their own Flopinio test account. Contact
+support@flopinio.com. Do not commit reviewer credentials to this repository.
+
 ## Data handling
 
 The package runs no local MCP server, install script, or hook. Tool requests
@@ -73,7 +117,9 @@ to the connected AI client. The package declares no other data destination
 and embeds no credentials. Flopinio retains service and approval records under
 its [privacy policy](https://flopinio.com/privacy). Data received by Claude is
 subject to [Anthropic's privacy policy](https://www.anthropic.com/legal/privacy)
-and the user's applicable account terms and settings.
+and the user's applicable account terms and settings. Data received by Cursor
+is subject to [Cursor's privacy policy](https://cursor.com/privacy) and the
+user's applicable account terms and settings.
 
 To revoke access, open Flopinio Settings > Integrations and revoke the relevant
 connection or token. Removing the plugin alone may leave credentials active;
