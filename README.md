@@ -12,71 +12,32 @@ files. The hosted service remains subject to Flopinio's terms and account access
 
 ## Package formats
 
-- Claude: `.claude-plugin/plugin.json` and `.mcp.json` (`type: http`).
-- Cursor: `.cursor-plugin/plugin.json`. The hosted server is declared inline
-  as `mcpServers.flopinio.url`. Skills come from folder discovery under `skills/`.
-- ChatGPT and Codex portable package: root `plugin.json` and `mcp.json`
-  (`type: streamable-http`, Agent Plugins `$schema`).
-- All three formats share `skills/flopinio-workspace/SKILL.md` and version `0.2.1`.
+- Claude: `.claude-plugin/plugin.json` and `.mcp.json`.
+- Cursor: `.cursor-plugin/plugin.json`, with the hosted server declared inline.
+- ChatGPT and Codex portable package: `plugin.json` and `mcp.json`.
+- All three formats share `skills/flopinio-workspace/SKILL.md` and version `0.2.2`.
 
 The OpenAI package name preserves the existing published plugin identity.
 Changes to this repository do not update any directory listing automatically
 until a release source and its publication process are configured.
 
-### Manifest precedence
+### Cursor MCP configuration
 
-Cursor identifies a package by manifest location
-([Plugins](https://cursor.com/docs/plugins),
-[Plugins reference](https://cursor.com/docs/reference/plugins)):
-
-- Root `plugin.json` is an Agent Plugin. This file keeps the published
-  OpenAI/Codex name `app-69f781e661a48191aeec398bb44bb811`. Codex and ChatGPT
-  read it. A spec-conformant Agent Plugin can also load in Cursor, and that
-  format reads root `mcp.json`, including an explicit transport such as
-  `streamable-http`.
-- `.cursor-plugin/plugin.json` is a Cursor Plugin. Marketplace submission and
-  local Cursor testing of this repository use this file. Its `name` is
-  `flopinio`. Cursor-only fields (`displayName`, `logo`, inline `mcpServers`)
-  live here.
-
-The reference does not merge those two manifests, and it does not say both are
-installed as separate plugins. In a marketplace, resolution looks for
-`.cursor-plugin/plugin.json` inside the plugin directory first, and that
-manifest's values take precedence over the marketplace entry. An installed
-marketplace plugin with the same name takes precedence over a copy in
-`~/.cursor/plugins/local`.
-
-Cursor Plugins discover root `mcp.json` only when the manifest omits
-`mcpServers`. Setting `mcpServers` replaces that discovery. A Cursor remote
-server is a `url`; Cursor infers Streamable HTTP or SSE from it. The plugins
-reference does not use the Agent Plugins literal `streamable-http` for that
-format. In Cursor's own MCP config, `type` is documented for `stdio` servers.
-
-This repository also ships Claude's `.mcp.json`. Current Cursor builds look up
-plugin MCP config as `.mcp.json`, then `mcp.json`, so auto-discovery reads the
-Claude file and never opens the portable `mcp.json` (Cursor staff,
-[cursor/plugins#252](https://github.com/cursor/plugins/issues/252)). The
-plugins reference only documents `mcp.json`. The Cursor manifest therefore
-inlines `https://flopinio.com/mcp`. That override leaves `.mcp.json` and
-`mcp.json` unchanged for the hosts that own them. The inline server has no
-`${VAR}` placeholders, so the manifest declares no `variables` schema.
-
-`skills/flopinio-workspace/SKILL.md` is picked up by default folder discovery.
-Its frontmatter `name` is lowercase kebab-case and `description` is set, which
-is what the skills format requires. The manifest does not set `skills`, because
-an explicit path would replace folder discovery.
+Cursor reads `.mcp.json` before `mcp.json` when both exist
+([cursor/plugins#252](https://github.com/cursor/plugins/issues/252)), so it
+would otherwise load Claude's file. The Cursor manifest therefore declares
+`https://flopinio.com/mcp` inline under `mcpServers`, which replaces file
+discovery and leaves the Claude and portable configs unchanged. Skills come
+from the default `skills/` folder discovery.
 
 Tool descriptions, annotations, and input schemas come from the hosted MCP
 server at connection time. Server contract fixes require an application
 deployment; this package carries the shared workflow guidance and branding.
 
-Both packaged PNGs are exact copies of the current application's 512-by-512
-`public/icon.png`, derived from `app/assets/images/flopinio_logo_svg.svg`.
-The Claude manifest references `assets/icon.png`; the portable manifest
-references both PNGs. The Cursor `logo` field is `assets/logo.png`, relative
-to the plugin root (this repository root), which is the path form in the
-plugins reference and the Cursor plugin template. An icon uploaded separately
-for another host's connector listing must be updated in that submission portal.
+The `assets` folder holds static branding images used only for directory
+listings. Nothing in the package reads, decodes, or runs them. An icon uploaded
+separately for the MCP connector listing must be updated in the submission
+portal.
 
 ## Connect
 
@@ -118,9 +79,9 @@ still need testing in the intended Claude client.
 
 Copy this folder to `~/.cursor/plugins/local/flopinio`. Cursor loads a symlink
 there only when the target resolves to a directory inside
-`~/.cursor/plugins/local`. Restart Cursor, or run Developer: Reload Window. Local plugin imports must be allowed. On Enterprise, that control is
-Allow Local Plugin Imports under Dashboard > Settings > Security & Identity >
-Marketplace and Plugins, and it is off by default.
+`~/.cursor/plugins/local`. Restart Cursor, or run Developer: Reload Window.
+Local plugin imports must be allowed; on Enterprise plans an admin enables
+Allow Local Plugin Imports, which is off by default.
 
 Open Customize and confirm the `flopinio-workspace` skill and the Flopinio MCP
 server. Plugin servers are shown as `plugin-` plus the plugin name and server

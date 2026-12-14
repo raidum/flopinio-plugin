@@ -1,7 +1,7 @@
 {
   "name": "flopinio",
   "displayName": "Flopinio",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Find client-work context in Flopinio and manage requests, projects, tasks, notes, decisions, time, and invoices through scoped tools and approval-aware actions.",
   "author": {
     "name": "DUMRAIT S.R.L.",
