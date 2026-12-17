@@ -17,13 +17,13 @@
     "mcp"
   ],
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "Flopinio",
         "shortDescription": "Client work, ready for action",
-        "longDescription": "Connect your own Flopinio account to search workspace context, review requests and delivery work, manage tasks and time, and stage approval-backed invoice and workspace actions.",
+        "longDescription": "Connect your own Flopinio account to search workspace context, review requests and delivery work, manage tasks and time, review project expenses and stage approval-backed invoice and workspace actions.",
         "developerName": "DUMRAIT S.R.L.",
         "category": "Productivity",
         "capabilities": [
