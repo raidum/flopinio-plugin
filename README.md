@@ -2,8 +2,8 @@
 
 Connect Claude, Cursor, ChatGPT, or Codex to your Flopinio account to find
 client-work context and carry requests, projects, tasks, notes, decisions, time,
-and invoices forward. The `flopinio-workspace` skill explains the workflow, and
-the tools run on Flopinio's hosted MCP server.
+expenses and invoices forward. The `flopinio-workspace` skill explains the
+workflow, and the tools run on Flopinio's hosted MCP server.
 
 This repository holds the plugin manifests, the skill, and this documentation.
 It contains no application code and no account data. The MIT license covers
@@ -18,9 +18,10 @@ access the plugin asks for. Each person connects their own account.
 ## How it works
 
 Reads follow your permissions and organization. Writes go through Flopinio's
-approval controls: an action that returns an approval stays pending until it is
-confirmed. Tool descriptions come from the hosted server when you connect, so
-server changes reach you without a new plugin version.
+approval controls. Review proposed changes on the card when available or
+follow the review link to Flopinio. If the card fails to open, check the
+existing review before asking for another change. Hosts can review updates to
+Flopinio’s tools separately from updates to this plugin.
 
 ## Data handling
 

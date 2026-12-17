@@ -1,6 +1,6 @@
 ---
 name: flopinio-workspace
-description: Use the connected Flopinio workspace to find client context and carry requests, projects, tasks, notes, decisions, time, invoices, and approval-backed actions forward. Trigger when the user asks to inspect, summarize, plan, create, or update work in Flopinio.
+description: Use the connected Flopinio workspace to find client context and carry requests, projects, tasks, notes, decisions, time, project expenses, invoices, and approval-backed actions forward. Trigger when the user asks to inspect, summarize, plan, create, or update work in Flopinio.
 ---
 
 # Flopinio Workspace
@@ -17,18 +17,26 @@ Use the Flopinio MCP server as the source of truth for workspace records.
 
 ## Read tools and result IDs
 
-- Use `search` for workspace discovery and pass its opaque result `id` to `fetch`. Do not pass a record or knowledge-document UUID to `fetch`.
+- Use `search` for workspace discovery and pass its opaque result `id` to `fetch`. Use a document UUID only with a knowledge tool. For a project tool, use the matching Project result’s `source_id` as `project_id`. Confirm the match by name and client first.
 - Use `knowledge-search` or `record-similarity-search` for indexed context. Pass a returned `document_id` to `knowledge-fetch-document`, or a chunk ID to `knowledge-fetch-chunk`.
-- Use `assistant-query` for structured record lists and summaries, and `metrics-query` for analytics. Build calls from the advertised schemas and allowed-value guidance; omit optional fields only when that schema permits it.
+- Pass `assistant-query` a `query_steps` array with a supported `query_key` and `operation` for each step. For analytics, pass `metrics-query` a `query_spec` object with a supported `metric`.
 - Assistant-query filters are `field`/`operator`/`value` objects in an array. Metrics-query filters are an object mapping supported field names to values. Supported filters and date windows depend on the selected query or metric.
 
 ## Writes And Approvals
 
-- Only create or update records when the user asks for the change or the write is an explicit step in the requested workflow.
+- Only create or update records when the user asks for the change or the write is an explicit step in the requested workflow. Keep financial and destructive actions within the exact scope the user authorized.
 - Preserve useful existing descriptions and context when updating records.
-- Flopinio write tools normally stage approval-backed actions. When `approval_required` is true or the approval is pending, report the action as pending and link its review URL. Do not claim the record changed until execution is confirmed.
-- Request `self_approve` only for an explicitly authorized write when the connection permits it. A successful tool response alone does not establish that the write executed; check the returned approval and agent-run status.
-- Keep invoice writes, approval resolution, and other financially significant or destructive operations explicit. Do not broaden their scope or bypass Flopinio approval controls.
+- Pass `approval_mode: manual` whenever supported. Omitting it can inherit immediate execution from the connection. Use `self_approve` only if the user explicitly requests immediate execution for that specific write and the connection permits it.
+- Leave decisions to the reviewer. Never call `approval-resolve` or private card tools, request a review token, or interpret a tool permission prompt as a decision.
+- When review is required, use the server’s neutral review sentence and link when provided. The card can change after the chat reply. Never assume a card appeared or repeat a write because it failed to display.
+- If the user asks for the outcome, use `approval-fetch` with `approval_id` and, if needed, `agent-run-fetch` with `agent_run_id`. Confirm execution succeeded before reporting a saved change. If status is unavailable, direct the user to the review link.
+- A `team_required` error means no proposal was created. Ask the user to choose from the available teams and retry with their chosen `team_id`.
+
+## Project expenses
+
+- For a client-linked project, use `expense-list` with `project_id` to find costs and receipt links. Pass `next_offset` as `offset` for another page. When available, use `expense-fetch` with both `project_id` and `expense_id` to check one cost before editing. If the host has not yet listed this tool, confirm the exact record in the list. Stop on permission errors.
+- For a new cost, pass `expense-save` the `project_id`, `description`, integer `amount_cents`, `amount_currency`, `occurred_on` (YYYY-MM-DD), an explicit `billable` choice and `approval_mode: manual`. Ask for any missing details. Check possible duplicates with the user before proceeding.
+- To edit a cost or attach a receipt, include its existing `expense_id`, `project_id`, `approval_mode: manual` and only the requested changes. Use only a user-provided receipt supported by the tool. Keep signed download URLs out of replies. Marking a cost billable does not invoice or charge the client.
 
 ## Triage and invoice drafts
 
@@ -38,7 +46,7 @@ Use the Flopinio MCP server as the source of truth for workspace records.
 
 ## OAuth Permissions
 
-Flopinio requests permissions per tool family, including separate read and write scopes for requests, tasks, notes, decisions, time entries, invoices, approvals, and runtime context. If a tool reports `insufficient_scope`, explain which permission is needed and let the user reconnect or grant that scope.
+Flopinio requests permissions per tool family, including separate read and write scopes for requests, tasks, notes, decisions, time entries, project expenses, invoices, approvals, and runtime context. If a tool reports `insufficient_scope`, explain which permission is needed and let the user reconnect or grant that scope.
 
 ## Response Style
 
